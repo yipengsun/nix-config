@@ -26,5 +26,5 @@ jobs:
           - macos-15
     steps:
       - uses: actions/checkout@v7
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
       - run: ./tools/test-bumping-flake-inputs.sh
