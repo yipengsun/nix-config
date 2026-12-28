@@ -89,7 +89,7 @@
               };
             in
             {
-              inherit packages;
+              packages = packages // (import ./portable { inherit pkgs inputs; });
               legacyPackages = configNixpkgs;
 
               checks = lib.mapAttrs' (name: package: lib.nameValuePair "package-${name}" package) packages;
