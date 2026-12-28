@@ -67,6 +67,11 @@ jobs:
             See the [installation notes](${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/portable/README.md)
             for prerequisites and configuration changes.
         run: |
+          # A maintainer may have staged a local build during a runner outage.
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists. Leaving its assets and publication status unchanged."
+            exit 0
+          fi
           assets=(portable-aarch64-darwin.sh portable-x86_64-linux.sh)
           sha256sum "${assets[@]}" > SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \

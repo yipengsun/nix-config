@@ -120,4 +120,6 @@ The Portable CLI workflow builds and tests both platforms on pushes and
 pull requests. After both platforms pass on the intended commit, push an
 annotated tag in `MAJOR.MINOR.PATCH` format without a leading `v`.
 The tag run tests fresh builds and publishes the two tested installers
-and `SHA256SUMS` together as a GitHub release.
+and `SHA256SUMS` together as a GitHub release. If a release or draft already
+exists for the tag, the workflow leaves it untouched. A maintainer who
+stages a draft must finish uploading and publishing it manually.
