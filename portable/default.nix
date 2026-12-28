@@ -66,7 +66,7 @@ let
     lib.recursiveUpdate aerospace {
       mode.main.binding = {
         alt-f1 = "exec-and-forget open -na WezTerm";
-        alt-f2 = "exec-and-forget open -na Firefox";
+        alt-f2 = "exec-and-forget open -na 'Google Chrome'";
       };
     }
   );

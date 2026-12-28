@@ -47,6 +47,7 @@ else
         grep -Fq "$fonts/FiraCodeNerdFontMono-Regular.ttf" resolved-fonts
     fi
     grep -q 'open -na WezTerm' "$HOME/.config/aerospace/aerospace.toml"
+    grep -Fq "alt-f2 = \"exec-and-forget open -na 'Google Chrome'\"" "$HOME/.config/aerospace/aerospace.toml"
 fi
 root=$(readlink .cli/current)
 [[ ${root%/*/*} -ef tools && -x $first/bin/fish ]]

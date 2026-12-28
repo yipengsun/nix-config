@@ -41,7 +41,18 @@ permit this software before installing.
 For C and C++ development, install Apple's
 [Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/)
 with `xcode-select --install` if you lack an SDK. Full Xcode is optional.
-Install the two desktop apps separately using Homebrew.
+Install WezTerm and AeroSpace separately using Homebrew. The Alt-F2
+shortcut also requires Google Chrome.
+
+Start or restart AeroSpace after installation. If F1 and F2 control
+brightness, hold Fn (Globe) with Option-F1 for WezTerm or Option-F2 for
+Google Chrome. To skip Fn, enable [standard function keys](https://support.apple.com/en-us/102439)
+in System Settings → Keyboard → Keyboard Shortcuts → Function Keys.
+
+If Option-F1 still does nothing, check the active binding with
+`aerospace config --get mode.main.binding.alt-f1`. It should run
+`open -na WezTerm`. Run that command in Terminal to test app discovery
+independently of the shortcut.
 
 ## Install
 
@@ -97,7 +108,7 @@ If an XDG Git config already exists, the bundled settings are available at
   external.
 - On macOS the installer links the WezTerm Lua config and Dracula colors, plus AeroSpace
   settings under ~/.config. Conflicting legacy dotfiles are backed up.
-  Alt-F1 and Alt-F2 open WezTerm and Firefox by app name. WezTerm loads
+  Alt-F1 and Alt-F2 open WezTerm and Google Chrome by app name. WezTerm loads
   FiraCode Nerd Font Mono directly from the bundle. No separate font
   installation is needed, and system defaults are unchanged.
 
