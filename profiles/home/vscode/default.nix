@@ -57,8 +57,6 @@
 
         editorconfig.editorconfig
 
-        github.copilot-chat
-
         dracula-theme.theme-dracula
 
         # build
