@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: macos-26
             system: aarch64-darwin
           - runner: ubuntu-latest
             system: x86_64-linux
