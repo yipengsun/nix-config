@@ -22,6 +22,7 @@ in
   home.packages = with pkgs; [
     xclip # copy-on-select for neovim
     universal-ctags # fallback for vista.vim
+    ruff # Python formatting via conform.nvim
     nodejs # copilot/coc both require this
 
     # language servers
@@ -102,7 +103,7 @@ in
             after = function()
               require("conform").setup({
                 formatters_by_ft = {
-                  python = { "${if portable then "ruff_format" else "black"}" },
+                  python = { "ruff_format" },
                   c = { "clang_format" },
                   cpp = { "clang_format" },
                 },
