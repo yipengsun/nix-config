@@ -2,7 +2,7 @@
 # Run against a built installer on the target OS.
 set -euo pipefail
 script=${1:?pass the path to portable.sh}
-init=$(cd "$(dirname "$0")" && pwd)/init.sh
+[[ $script == /* ]] || script=$PWD/$script
 export TERM=xterm-256color
 unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME XDG_STATE_HOME DO_NOT_EXEC_FISH ZDOTDIR
 HOME=$(mktemp -d /tmp/cli.XXXXXX)
@@ -12,22 +12,39 @@ mkdir -p "$HOME/.config/wezterm" "$HOME/.config/aerospace"
 echo old > "$HOME/.config/wezterm/wezterm.lua"
 ln -s missing "$HOME/.config/aerospace/aerospace.toml"
 echo '# keep me' > "$HOME/.bashrc"
+cd "$HOME"
+for invalid in -d --dir --dir=; do
+    if bash "$script" "$invalid" >/dev/null 2>&1; then
+        echo "Accepted missing directory for $invalid" >&2
+        exit 1
+    fi
+done
 if [[ $(uname -s) == Linux ]]; then
     bash "$script" --linux
+else
+    bash "$script"
+fi
+first=$(readlink .cli/current)
+[[ ${first%/*/*} -ef .cli && -x $first/bin/fish ]]
+
+# Reinstall in a new directory, exercising both argument orders across the matrix.
+if [[ $(uname -s) == Linux ]]; then
+    bash "$script" --linux --dir "$HOME/tools"
     grep -qx old "$HOME/.config/wezterm/wezterm.lua"
     [[ $(readlink "$HOME/.config/aerospace/aerospace.toml") == missing ]]
 else
-    bash "$script"
+    bash "$script" -d tools --full
     for name in wezterm/wezterm.lua wezterm/colors/Dracula.toml aerospace/aerospace.toml; do
         [[ -L $HOME/.config/$name && -s $HOME/.config/$name ]]
     done
     grep -q 'open -na WezTerm' "$HOME/.config/aerospace/aerospace.toml"
 fi
-cd "$HOME"
 root=$(readlink .cli/current)
-[[ -z $(find .cli -type f ! -perm -111 -print -quit) ]]
-[[ -z $(find .cli -type l -lname '/nix/store/*' -print -quit) ]]
-bash "$init" "$root" --linux
+[[ ${root%/*/*} -ef tools && -x $first/bin/fish ]]
+[[ .config/nvim/init.lua -ef $root/config/init.lua ]]
+[[ .editorconfig -ef $root/config/editorconfig ]]
+[[ -z $(find tools -type f ! -perm -111 -print -quit) ]]
+[[ -z $(find tools -type l -lname '/nix/store/*' -print -quit) ]]
 grep -qx '# keep me' .bashrc
 for rc in .bashrc .zshrc; do
     [[ $(grep -c '^# portable CLI' "$rc") == 1 ]]

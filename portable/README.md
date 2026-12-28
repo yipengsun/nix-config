@@ -51,6 +51,10 @@ bash portable-aarch64-darwin.sh
 
 # x86-64 Linux, leave both desktop applications alone
 bash portable-x86_64-linux.sh --linux
+
+# Optional custom installation directories
+bash portable-aarch64-darwin.sh -d "$HOME/dev"
+bash portable-x86_64-linux.sh --linux --dir /opt/dev
 ```
 
 The flag selects which configs to install. Each archive contains native
@@ -62,9 +66,15 @@ Open a new interactive shell to start Fish. To stay in the original shell,
 run `DO_NOT_EXEC_FISH= bash` or `DO_NOT_EXEC_FISH= zsh`. The bundled tools
 stay on PATH. A Bash login shell needs its login profile to source ~/.bashrc.
 
-The installer places executable files under `~/.cli` and points
-`~/.cli/current` at the selected environment. Reinstalling creates a fresh
-directory and retains old versions. Keep the active directory in place.
+The default installation directory is `~/.cli`. Use `-d DIR`, `--dir DIR`
+or `--dir=DIR` before or after the platform flag. The installer creates
+the directory if needed. Relative paths start at your working directory.
+Choose a writable location and run as your normal user.
+
+Each installation creates a fresh subdirectory such as `~/dev/aB3xY9`.
+The link `~/.cli/current` always points to the active environment, even
+when you change directories. This keeps existing shell and Git settings
+working. Reinstalling preserves older versions. Do not move the active directory.
 Existing files at managed config paths are moved to `~/.cli/backup.*`
 before linking replacements. The installer respects XDG_CONFIG_HOME and
 XDG_DATA_HOME. Existing Git config and ~/.editorconfig are preserved.
@@ -97,8 +107,12 @@ it shortens the leading package hashes, rewrites absolute symlinks and patches
 embedded store references without changing their byte lengths. On macOS it
 ad-hoc signs changed arm64 Mach-O files. This works with BSD tar and GNU tar.
 
-Use an absolute HOME of at most 26 bytes without whitespace or colons.
-Longer prefixes leave too little hash space for the fixed-length paths.
+The resolved absolute installation directory must fit in 31 bytes, including
+the `/.cli` suffix when using the default. Use ASCII letters, digits and
+`/ . _ @ + -` without spaces. Symlinks count toward the limit according to
+their resolved paths. If your home path is too long, choose a shorter
+directory with `-d`. This leaves space for a random subdirectory and at
+least four characters of each package hash.
 
 ## Releases
 
