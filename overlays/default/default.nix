@@ -18,6 +18,17 @@ final: prev: {
   # LLDB 23 fails to find codesign on Darwin. Both debugpy and CodeLLDB use this package.
   lldb = if prev.stdenv.hostPlatform.isDarwin then prev.llvmPackages_22.lldb else prev.lldb;
 
+  # cc-rs rejects supported Cairo flags when the Clang wrapper warns about
+  # arm64-apple-macosx vs arm64-apple-darwin (NixOS/nixpkgs#395191).
+  wezterm = prev.wezterm.overrideAttrs (
+    old:
+    prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
+      env = (old.env or { }) // {
+        NIX_CC_WRAPPER_SUPPRESS_TARGET_WARNING = "1";
+      };
+    }
+  );
+
   llm-agents =
     prev.llm-agents
     // prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
