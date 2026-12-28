@@ -89,7 +89,10 @@ If an XDG Git config already exists, the bundled settings are available at
   jq, tmux and the corresponding profile settings where configured.
 - Neovim uses the shared init.vim, plugins, Tree-sitter grammars and LSP
   settings with clangd, Pyright and rust-analyzer. Formatting uses Ruff and
-  clang-format. Copilot, nixd, the Python host, personal Git identity,
+  clang-format. The bundle exposes `python3` and pins Neovim's
+  `g:python3_host_prog` to its own Python environment with `pynvim` and
+  Pylint. The provider works without a system Python or virtual environment.
+  Copilot, nixd, personal Git identity,
   credentials and VS Code are excluded. Project toolchains and SDKs are
   external.
 - On macOS the installer links the WezTerm Lua config and Dracula colors, plus AeroSpace

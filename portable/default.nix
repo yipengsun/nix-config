@@ -32,7 +32,6 @@ let
             settings = removeAttrs git.settings [ "user" ];
           };
           programs.neovim = editor.programs.neovim // {
-            withPython3 = false;
             plugins = builtins.filter (
               p:
               !builtins.elem (p.plugin or p) [
@@ -88,6 +87,7 @@ let
     paths = with pkgs; [
       home.programs.fish.package
       home.programs.neovim.finalPackage
+      home.programs.neovim.finalPackage.python3Env
       home.programs.fzf.package
       home.programs.bat.package
       home.programs.tmux.package

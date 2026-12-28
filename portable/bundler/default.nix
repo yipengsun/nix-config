@@ -2,12 +2,25 @@
 # roasw/relocatable-dev-env (Ninlives/relocatable.nix).
 { pkgs, env }:
 let
-  paths = pkgs.closureInfo { rootPaths = [ env ]; };
+  darwin = pkgs.stdenv.hostPlatform.isDarwin;
+  paths =
+    if darwin then
+      pkgs.runCommand "portable-runtime-paths"
+        {
+          __structuredAttrs = true;
+          exportReferencesGraph.closure = [ env ];
+        }
+        ''
+          ${pkgs.python3.interpreter} ${./darwin-paths.py} "$NIX_ATTRS_JSON_FILE" ${env} ${pkgs.python3} > "''${outputs[out]}"
+        ''
+    else
+      "${pkgs.closureInfo { rootPaths = [ env ]; }}/store-paths";
   archive = pkgs.runCommand "portable.tar.gz" { } ''
     set -o pipefail
     ln -s ${env} root
-    sed 's|^${builtins.storeDir}/||' ${paths}/store-paths > paths
+    sed 's|^${builtins.storeDir}/||' ${paths} > paths
     tar --owner=0 --group=0 --mode=a+rx,u+w --hard-dereference \
+      ${pkgs.lib.optionalString darwin "--exclude='*/config-*-darwin/libpython*.a'"} \
       -cf - root -C ${builtins.storeDir} -T paths | gzip -1n > "$out"
   '';
 in

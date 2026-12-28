@@ -64,6 +64,19 @@ fish -ic 'abbr -q g; and functions -q z; and test "$EDITOR" = vi'
 tmux -V
 pyright --version
 ruff --version
+python3 -c 'import pynvim, pylint'
+
+# Put failing candidates first on PATH. The provider must use its pinned host.
+mkdir decoys
+for candidate in python python3 python3.{9..14} pynvim-python; do
+    printf '#!%s\ntouch "%s/python-probed"\nexit 1\n' "$(command -v bash)" "$HOME" > "decoys/$candidate"
+    chmod +x "decoys/$candidate"
+done
+PATH="$HOME/decoys:$PATH" nvim --headless \
+    '+python3 import sys, pynvim, pylint; print(sys.executable); open("host-paths", "w").write("\n".join([sys.executable, pynvim.__file__, pylint.__file__, ""]))' \
+    '+call writefile([g:python3_host_prog], "host-paths", "a")' +qa
+[[ ! -e python-probed ]]
+[[ $(grep -Fc "${root%/root}/" host-paths) == 4 ]]
 nvim --headless '+lua if vim.v.errmsg ~= "" or vim.g.colors_name ~= "dracula" or vim.fn.exists(":Telescope") ~= 2 then vim.cmd("cquit") end' +qa
 echo 'int main() { return 0; }' > hello.cpp
 clangd --check="$HOME/hello.cpp" --log=error
