@@ -15,6 +15,9 @@ final: prev: {
 
   tridactyl-native-python = prev.callPackage ./tridactyl-native-python { };
 
+  # LLDB 23 fails to find codesign on Darwin. Both debugpy and CodeLLDB use this package.
+  lldb = if prev.stdenv.hostPlatform.isDarwin then prev.llvmPackages_22.lldb else prev.lldb;
+
   llm-agents =
     prev.llm-agents
     // prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
