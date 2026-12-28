@@ -2,7 +2,7 @@
 {
   programs.chromium = {
     enable = true;
-    package = if pkgs.stdenv.isLinux then pkgs.chromium else pkgs.google-chrome;
+    package = if pkgs.stdenv.hostPlatform.isLinux then pkgs.chromium else pkgs.google-chrome;
 
     extensions = [
       { id = "dbepggeogbaibhgnhhndojpepiihcmeb"; } # vimium

@@ -17,7 +17,7 @@ final: prev: {
 
   llm-agents =
     prev.llm-agents
-    // prev.lib.optionalAttrs prev.stdenv.isDarwin {
+    // prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
       opencode = prev.llm-agents.opencode.overrideAttrs (_: {
         # FIXME: The Bun binary SIGTRAPs during versionCheckHook in Darwin's strict Nix sandbox.
         doInstallCheck = false;

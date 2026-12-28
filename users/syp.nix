@@ -14,8 +14,8 @@ let
     shell = pkgs.fish;
   };
 
-  isLinux = pkgs.stdenv.isLinux;
-  isDarwin = pkgs.stdenv.isDarwin;
+  isLinux = pkgs.stdenv.hostPlatform.isLinux;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 in
 {
   age.secrets = lib.mkIf isLinux ({

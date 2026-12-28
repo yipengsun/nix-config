@@ -46,7 +46,7 @@
             openssh
           ]
           ++ config.pre-commit.settings.enabledPackages
-          ++ lib.optionals pkgs.stdenv.isDarwin [
+          ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
             git
             darwin-rebuild
             darwin-option

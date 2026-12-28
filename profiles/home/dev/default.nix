@@ -18,7 +18,7 @@
       # LLM agents
       llm-agents.opencode
     ]
-    ++ lib.optionals pkgs.stdenv.isLinux [
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       strace
       root # for c++ dev, broken on darwin due to isa-l being broken
     ];
@@ -32,5 +32,5 @@
   '';
 
   # disable man cache for darwin only
-  programs.man.generateCaches = pkgs.lib.mkIf pkgs.stdenv.isDarwin false;
+  programs.man.generateCaches = pkgs.lib.mkIf pkgs.stdenv.hostPlatform.isDarwin false;
 }

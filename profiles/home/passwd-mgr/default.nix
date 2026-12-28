@@ -1,6 +1,7 @@
 { pkgs, ... }:
 let
-  pinentryProgram = if pkgs.stdenv.isDarwin then pkgs.pinentry_mac else pkgs.pinentry-gnome3;
+  pinentryProgram =
+    if pkgs.stdenv.hostPlatform.isDarwin then pkgs.pinentry_mac else pkgs.pinentry-gnome3;
 in
 {
   programs.rbw.enable = true;

@@ -76,7 +76,7 @@
 
                 fish-async-prompt = pkgs.fishPlugins.async-prompt;
               }
-              // lib.optionalAttrs pkgs.stdenv.isLinux {
+              // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
                 inherit (pkgs)
                   awesome-volume-control
                   tridactyl-native
@@ -84,7 +84,7 @@
 
                 lain = pkgs.lua53Packages.lain;
               }
-              // lib.optionalAttrs pkgs.stdenv.isDarwin {
+              // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
                 inherit (pkgs) tridactyl-native-python;
               };
             in

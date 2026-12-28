@@ -8,7 +8,7 @@ with lib;
 let
   cfg = config.im-select;
 
-  isDarwin = pkgs.stdenv.isDarwin;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   hasFcitx5 = config.i18n.inputMethod.enable && config.i18n.inputMethod.type == "fcitx5";
   isSupported = isDarwin || hasFcitx5;
 
