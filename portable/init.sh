@@ -28,6 +28,7 @@ fi
 if [[ ! -e $HOME/.editorconfig && ! -L $HOME/.editorconfig ]]; then
     ln -s "$HOME/.cli/current/config/editorconfig" "$HOME/.editorconfig"
 fi
+link_config tigrc "$config/tig/config"
 link_config bat.conf "$config/bat/config"
 link_config portable.fish "$config/fish/conf.d/portable.fish"
 link_config init.lua "$config/nvim/init.lua"

@@ -71,6 +71,9 @@ fi
 # shellcheck disable=SC2016
 fish -ic 'abbr -q g; and functions -q z; and test "$EDITOR" = vi'
 [[ $(git config alias.st) == 'status -sb' ]]
+[[ $(command -v tig) == "$HOME/.cli/current/bin/tig" ]]
+[[ .config/tig/config -ef $root/config/tigrc ]]
+tig --version
 tmux -V
 pyright --version
 ruff --version

@@ -7,7 +7,7 @@ let
     inherit pkgs;
     portable = true;
   };
-  git = (import ../profiles/home/git { inherit pkgs; }).programs.git;
+  gitProfile = import ../profiles/home/git { inherit pkgs; };
   home =
     (inputs.home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
@@ -26,10 +26,11 @@ let
             // lib.optionalAttrs darwin {
               TERMINFO_DIRS = "${pkgs.ncurses}/share/terminfo:/usr/share/terminfo";
             };
+          xdg.configFile."tig/config" = gitProfile.xdg.configFile."tig/config";
           programs.git = {
             enable = true;
             package = pkgs.gitMinimal;
-            settings = removeAttrs git.settings [ "user" ];
+            settings = removeAttrs gitProfile.programs.git.settings [ "user" ];
           };
           programs.neovim = editor.programs.neovim // {
             plugins = builtins.filter (
@@ -92,6 +93,7 @@ let
       home.programs.bat.package
       home.programs.tmux.package
       home.programs.git.package
+      (tig.override { git = home.programs.git.package; })
       clang
       pyright
       rust-analyzer
@@ -109,6 +111,7 @@ let
       mkdir -p $out/config/colors
       ln -s ${xdg "fish/config.fish"} $out/config/portable.fish
       ln -s ${xdg "git/config"} $out/config/gitconfig
+      ln -s ${xdg "tig/config"} $out/config/tigrc
       ln -s ${xdg "bat/config"} $out/config/bat.conf
       ln -s ${home.home.file.".editorconfig".source} $out/config/editorconfig
       ln -s ${xdg "nvim/init.lua"} $out/config/init.lua

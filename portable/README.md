@@ -96,7 +96,7 @@ If an XDG Git config already exists, the bundled settings are available at
 
 - Fish uses the Home Manager abbreviations, key bindings, Pure, z, fzf.fish
   and async-prompt. Nix abbreviations and generated manual completions are
-  omitted. The bundle includes Git, less, fd, ripgrep, tree, fzf, bat, bottom,
+  omitted. The bundle includes Git, Tig, less, fd, ripgrep, tree, fzf, bat, bottom,
   jq, tmux and the corresponding profile settings where configured.
 - Neovim uses the shared init.vim, plugins, Tree-sitter grammars and LSP
   settings with clangd, Pyright and rust-analyzer. Formatting uses Ruff and
