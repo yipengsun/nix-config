@@ -3,6 +3,14 @@
 My NixOS/nix-darwin config.
 
 
+## Portable CLI
+
+Build the [self-extracting CLI bundle](portable/README.md) with
+`nix build .#portableBundle`. Copy `result/bin/portable.sh` to a machine of
+the same platform. Run `bash portable.sh` on Apple Silicon or
+`bash portable.sh --linux` on x86-64 Linux.
+
+
 ## Switch system config
 
 In the project root:

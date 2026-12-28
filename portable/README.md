@@ -1,0 +1,101 @@
+# Portable CLI
+
+Build on a machine with Nix. Only the generated script needs to travel.
+The target needs Bash, Perl with File::Find and autodie, tar, gzip, standard
+Unix utilities and either sha256sum or shasum. macOS also uses the system
+codesign tool. Installation runs as the current user, offline.
+
+## Build and test
+
+```sh
+nix build .#portableBundle
+bash result/bin/portable.sh --verify
+bash portable/smoke.sh result/bin/portable.sh
+```
+
+The smoke test installs into a temporary home on the target platform.
+For debugging, `nix build .#portableEnv` produces the unrelocated tools and
+generated config. The bundle is a separate package so ordinary flake checks
+can skip compressing the closure.
+
+For CI, use a matching builder for each package and copy the resulting script
+to a distinct artifact name.
+
+```sh
+nix build .#packages.aarch64-darwin.portableBundle
+cp result/bin/portable.sh portable-aarch64-darwin.sh
+
+nix build .#packages.x86_64-linux.portableBundle
+cp result/bin/portable.sh portable-x86_64-linux.sh
+```
+
+## macOS prerequisites
+
+Target Apple Silicon and macOS 14 or later for the current build. The
+installer runs `/usr/bin/codesign -f -s -` on each modified arm64 executable
+or library after path replacement. You do not need a signing identity.
+These local ad-hoc signatures provide no Developer ID or notarization.
+Check whether your organization's [Mac security settings](https://support.apple.com/en-us/102445)
+permit this software before installing.
+
+For C and C++ development, install Apple's
+[Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/)
+with `xcode-select --install` if you lack an SDK. Full Xcode is optional.
+Install the two desktop apps separately using Homebrew.
+
+## Install
+
+```sh
+# Apple Silicon, equivalent to --full or --macos
+bash portable-aarch64-darwin.sh
+
+# x86-64 Linux, leave both desktop applications alone
+bash portable-x86_64-linux.sh --linux
+```
+
+The flag selects which configs to install. Each archive contains native
+binaries for one platform. A SHA-256 check verifies the payload before
+extraction. Use a trusted copy of the installer.
+
+The installer appends one block to each of `~/.bashrc` and `~/.zshrc`.
+Open a new interactive shell to start Fish. To stay in the original shell,
+run `DO_NOT_EXEC_FISH= bash` or `DO_NOT_EXEC_FISH= zsh`. The bundled tools
+stay on PATH. A Bash login shell needs its login profile to source ~/.bashrc.
+
+The installer places executable files under `~/.cli` and points
+`~/.cli/current` at the selected environment. Reinstalling creates a fresh
+directory and retains old versions. Keep the active directory in place.
+Existing files at managed config paths are moved to `~/.cli/backup.*`
+before linking replacements. The installer respects XDG_CONFIG_HOME and
+XDG_DATA_HOME. Existing Git config and ~/.editorconfig are preserved.
+If an XDG Git config already exists, the bundled settings are available at
+`~/.cli/current/config/gitconfig` for manual inclusion.
+
+## Profiles
+
+- Fish uses the Home Manager abbreviations, key bindings, Pure, z, fzf.fish
+  and async-prompt. Nix abbreviations and generated manual completions are
+  omitted. The bundle includes Git, less, fd, ripgrep, tree, fzf, bat, bottom,
+  jq, tmux and the corresponding profile settings where configured.
+- Neovim uses the shared init.vim, plugins, Tree-sitter grammars and LSP
+  settings with clangd, Pyright and rust-analyzer. Formatting uses Ruff and
+  clang-format. Copilot, nixd, the Python host, personal Git identity,
+  credentials and VS Code are excluded. Project toolchains and SDKs are
+  external.
+- On macOS the installer links the WezTerm Lua config and Dracula colors, plus AeroSpace
+  settings under ~/.config. Conflicting legacy dotfiles are backed up.
+  Alt-F1 and Alt-F2 open WezTerm and Firefox by app name. The preferred
+  terminal font is FiraCode Nerd Font Mono. No system defaults are changed.
+
+## Relocation
+
+The in-tree bundler adapts the equal-length replacement approach from
+[relocatable-dev-env](https://github.com/roasw/relocatable-dev-env) and
+[relocatable.nix](https://github.com/Ninlives/relocatable.nix).
+It archives the runtime closure with relative member names. After extraction
+it shortens the leading package hashes, rewrites absolute symlinks and patches
+embedded store references without changing their byte lengths. On macOS it
+ad-hoc signs changed arm64 Mach-O files. This works with BSD tar and GNU tar.
+
+Use an absolute HOME of at most 26 bytes without whitespace or colons.
+Longer prefixes leave too little hash space for the fixed-length paths.
