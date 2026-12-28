@@ -1,10 +1,12 @@
-{ osConfig, ... }:
+{ osConfig, pkgs, ... }:
 let
   enableImagePreview = if osConfig ? "wsl" then !osConfig.wsl.enable else true;
 in
 {
   programs.ranger = {
     enable = true;
+    # Match the Python distribution name until nixpkgs corrects Ranger's pname.
+    package = pkgs.ranger.overridePythonAttrs { pname = "ranger-fm"; };
 
     settings = {
       column_ratios = "1,1,3,4";
