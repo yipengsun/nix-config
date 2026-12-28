@@ -1,5 +1,6 @@
-{ pkgs, ... }:
+{ pkgs, ... }@args:
 let
+  portable = args.portable or false;
   # newer vim-ledger has problems regarding auto completion
   vim-ledger-stable = pkgs.vimUtils.buildVimPlugin rec {
     pname = "vim-ledger-stable";
@@ -101,7 +102,7 @@ in
             after = function()
               require("conform").setup({
                 formatters_by_ft = {
-                  python = { "black" },
+                  python = { "${if portable then "ruff_format" else "black"}" },
                   c = { "clang_format" },
                   cpp = { "clang_format" },
                 },
@@ -505,15 +506,19 @@ in
               ghost_text = { enabled = true },
             },
             sources = {
-              default = { "lsp", "path", "snippets", "buffer", "copilot" },
-                providers = {
-                  copilot = {
-                    name = "copilot",
-                      module = "blink-cmp-copilot",
-                      score_offset = 100,
-                      async = true,
+              default = { "lsp", "path", "snippets", "buffer"${
+                pkgs.lib.optionalString (!portable) '', "copilot"''
+              } },
+                ${pkgs.lib.optionalString (!portable) ''
+                  providers = {
+                    copilot = {
+                      name = "copilot",
+                        module = "blink-cmp-copilot",
+                        score_offset = 100,
+                        async = true,
+                    },
                   },
-                },
+                ''}
             },
           }
 
@@ -527,7 +532,9 @@ in
         type = "lua";
         config = ''
           -- register language servers
-          local servers = { "clangd", "rust_analyzer", "pyright", "nixd" }
+          local servers = { "clangd", "rust_analyzer", "pyright"${
+            pkgs.lib.optionalString (!portable) '', "nixd"''
+          } }
           for _, s in ipairs(servers) do
             vim.lsp.enable(s)
           end
