@@ -97,8 +97,9 @@ If an XDG Git config already exists, the bundled settings are available at
   external.
 - On macOS the installer links the WezTerm Lua config and Dracula colors, plus AeroSpace
   settings under ~/.config. Conflicting legacy dotfiles are backed up.
-  Alt-F1 and Alt-F2 open WezTerm and Firefox by app name. The preferred
-  terminal font is FiraCode Nerd Font Mono. No system defaults are changed.
+  Alt-F1 and Alt-F2 open WezTerm and Firefox by app name. WezTerm loads
+  FiraCode Nerd Font Mono directly from the bundle. No separate font
+  installation is needed, and system defaults are unchanged.
 
 ## Relocation
 

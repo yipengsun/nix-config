@@ -37,6 +37,15 @@ else
     for name in wezterm/wezterm.lua wezterm/colors/Dracula.toml aerospace/aerospace.toml; do
         [[ -L $HOME/.config/$name && -s $HOME/.config/$name ]]
     done
+    fonts=$(cd .cli/current/config/fonts && pwd -P)
+    [[ -s $fonts/FiraCodeNerdFontMono-Regular.ttf && -s $fonts/FiraCodeNerdFontMono-Bold.ttf ]]
+    grep -Fq "$fonts" "$HOME/.config/wezterm/wezterm.lua"
+    if command -v wezterm >/dev/null; then
+        # Ignore system fonts so an existing installation cannot mask missing files.
+        wezterm --config-file "$HOME/.config/wezterm/wezterm.lua" \
+            --config 'font_locator="ConfigDirsOnly"' ls-fonts > resolved-fonts
+        grep -Fq "$fonts/FiraCodeNerdFontMono-Regular.ttf" resolved-fonts
+    fi
     grep -q 'open -na WezTerm' "$HOME/.config/aerospace/aerospace.toml"
 fi
 root=$(readlink .cli/current)

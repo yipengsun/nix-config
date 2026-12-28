@@ -114,7 +114,18 @@ let
       ln -s ${xdg "nvim/init.lua"} $out/config/init.lua
       ln -s ${home.xdg.dataFile."nvim/site/pack/hm".source} $out/config/hm
       ln -s ${xdg "tmux/tmux.conf"} $out/config/tmux.conf
-      ln -s ${xdg "wezterm/wezterm.lua"} $out/config/wezterm.lua
+      ${lib.optionalString (!darwin) ''
+        ln -s ${xdg "wezterm/wezterm.lua"} $out/config/wezterm.lua
+      ''}
+      ${lib.optionalString darwin ''
+          mkdir -p $out/config/fonts
+          tar -xJf ${pkgs.nerd-fonts.fira-code.src} -C $out/config/fonts \
+            --wildcards 'FiraCodeNerdFontMono-*.ttf' LICENSE
+          # The installer relocates this absolute path along with the rest of the closure.
+          substitute ${xdg "wezterm/wezterm.lua"} $out/config/wezterm.lua \
+            --replace-fail 'return config' "config.font_dirs = { '$out/config/fonts' }
+        return config"
+      ''}
       ln -s ${xdg "wezterm/colors/Dracula.toml"} $out/config/colors/Dracula.toml
       ln -s ${aeroConfig} $out/config/aerospace.toml
     '';
