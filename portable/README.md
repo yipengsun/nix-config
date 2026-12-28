@@ -99,3 +99,11 @@ ad-hoc signs changed arm64 Mach-O files. This works with BSD tar and GNU tar.
 
 Use an absolute HOME of at most 26 bytes without whitespace or colons.
 Longer prefixes leave too little hash space for the fixed-length paths.
+
+## Releases
+
+The Portable CLI workflow builds and tests both platforms on pushes and
+pull requests. After both platforms pass on the intended commit, push an
+annotated tag in `MAJOR.MINOR.PATCH` format without a leading `v`.
+The tag run tests fresh builds and publishes the two tested installers
+and `SHA256SUMS` together as a GitHub release.

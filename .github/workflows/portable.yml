@@ -1,0 +1,74 @@
+name: Portable CLI
+
+on:
+  push:
+    branches: ['**']
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portable-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  bundle:
+    name: Build and test (${{ matrix.system }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            system: aarch64-darwin
+          - runner: ubuntu-latest
+            system: x86_64-linux
+    env:
+      ASSET: portable-${{ matrix.system }}.sh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Build installer
+        run: |
+          nix build --print-build-logs ".#packages.${{ matrix.system }}.portableBundle"
+          cp result/bin/portable.sh "$ASSET"
+      - name: Test installer with system utilities
+        run: env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin bash portable/smoke.sh "$ASSET"
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        with:
+          name: portable-${{ matrix.system }}
+          path: ${{ env.ASSET }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+
+  release:
+    needs: bundle
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: portable-*
+          merge-multiple: true
+      - name: Publish both tested installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: >-
+            Run `bash portable-aarch64-darwin.sh` on Apple Silicon or
+            `bash portable-x86_64-linux.sh --linux` on Linux.
+            See the [installation notes](${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/portable/README.md)
+            for prerequisites and configuration changes.
+        run: |
+          assets=(portable-aarch64-darwin.sh portable-x86_64-linux.sh)
+          sha256sum "${assets[@]}" > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "Portable CLI $GITHUB_REF_NAME" \
+            --notes "$NOTES" "${assets[@]}" SHA256SUMS
