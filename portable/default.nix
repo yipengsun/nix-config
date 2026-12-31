@@ -85,27 +85,31 @@ let
       pkgs.clang-tools;
   portableEnv = pkgs.buildEnv {
     name = "portable-env";
-    paths = with pkgs; [
-      home.programs.fish.package
-      home.programs.neovim.finalPackage
-      home.programs.neovim.finalPackage.python3Env
-      home.programs.fzf.package
-      home.programs.bat.package
-      home.programs.tmux.package
-      home.programs.git.package
-      (tig.override { git = home.programs.git.package; })
-      clang
-      pyright
-      rust-analyzer
-      ruff
-      universal-ctags
-      fd
-      ripgrep
-      tree
-      bottom
-      jq
-      less
-    ];
+    paths =
+      with pkgs;
+      [
+        home.programs.fish.package
+        home.programs.neovim.finalPackage
+      ]
+      ++ lib.optional darwin home.programs.neovim.finalPackage.python3Env
+      ++ [
+        home.programs.fzf.package
+        home.programs.bat.package
+        home.programs.tmux.package
+        home.programs.git.package
+        (tig.override { git = home.programs.git.package; })
+        clang
+        pyright
+        rust-analyzer
+        ruff
+        universal-ctags
+        fd
+        ripgrep
+        tree
+        bottom
+        jq
+        less
+      ];
     pathsToLink = [ "/bin" ];
     postBuild = ''
       mkdir -p $out/config/colors

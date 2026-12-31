@@ -77,7 +77,12 @@ tig --version
 tmux -V
 pyright --version
 ruff --version
-python3 -c 'import pynvim, pylint'
+if [[ $(uname -s) == Linux ]]; then
+    # Only the public bin directory goes on PATH. Neovim keeps its private host.
+    [[ -z $(find "$root/bin" -name 'python*' -print -quit) ]]
+else
+    python3 -c 'import pynvim, pylint'
+fi
 
 # Put failing candidates first on PATH. The provider must use its pinned host.
 mkdir decoys

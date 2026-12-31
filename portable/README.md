@@ -100,7 +100,8 @@ If an XDG Git config already exists, the bundled settings are available at
   jq, tmux and the corresponding profile settings where configured.
 - Neovim uses the shared init.vim, plugins, Tree-sitter grammars and LSP
   settings with clangd, Pyright and rust-analyzer. Formatting uses Ruff and
-  clang-format. The bundle exposes `python3` and pins Neovim's
+  clang-format. Only macOS adds `python3` to PATH. On Linux, the installer
+  leaves the shell's Python selection unchanged. Both bundles pin Neovim's
   `g:python3_host_prog` to its own Python environment with `pynvim` and
   Pylint. The provider works without a system Python or virtual environment.
   Copilot, nixd, personal Git identity,
